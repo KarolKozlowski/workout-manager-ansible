@@ -1,0 +1,16 @@
+#!/bin/bash
+
+host='./hosts.yml'
+
+options=()
+
+options+=("$@")
+
+if [ -z "${ANSIBLE_VAULT_PASSWORD_FILE}" ]; then
+  options+=("--ask-vault-pass")
+fi
+
+options+=("--diff")
+# options+=("--ask-become-pass")
+
+ansible-playbook -i "${host}" "${options[@]}" main.yml

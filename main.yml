@@ -1,0 +1,8 @@
+
+- hosts: all
+  become: true
+  vars:
+  handlers:
+  roles:
+    - ping
+  tasks:

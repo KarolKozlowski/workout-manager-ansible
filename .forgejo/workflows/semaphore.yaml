@@ -1,0 +1,17 @@
+on: [push]
+
+env:
+  SEMAPHORE_PROJECT_ID: 2
+  SEMAPHORE_TEMPLATE_ID: 2
+
+jobs:
+  trigger-semaphore-api:
+    runs-on: docker
+    steps:
+      - name: Call API with token
+        run: |
+          curl -X POST "${{ vars.SEMAPHORE_API_URL }}/api/project/${{ env.SEMAPHORE_PROJECT_ID }}/tasks" \
+            -H "Authorization: Bearer ${{ secrets.SEMAPHORE_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{ "template_id": ${{ env.SEMAPHORE_TEMPLATE_ID }} }'
+

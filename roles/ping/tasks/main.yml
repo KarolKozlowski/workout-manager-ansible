@@ -1,0 +1,9 @@
+
+- name: Deploy workout-manager application
+  community.general.docker_container:
+    name: workout-manager
+    hostname: workout-manager
+    image: git.dotnot.pl/karol.kozlowski/flask-template:latest
+    restart_policy : unless-stopped
+    ports:
+      - "20130:80"
