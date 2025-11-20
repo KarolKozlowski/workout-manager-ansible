@@ -7,6 +7,7 @@
     pull : yes
     restart_policy : unless-stopped
     env:
-      ALLOWED_HOSTS: "workout.dotnot.pl"
+      DJANGO_ALLOWED_HOSTS: "workout.dotnot.pl"
+      DJANGO_SECRET_KEY: "{{ django_secret_key }}"
     ports:
       - "20130:80"
