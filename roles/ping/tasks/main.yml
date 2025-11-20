@@ -3,7 +3,8 @@
   community.general.docker_container:
     name: workout-manager
     hostname: workout-manager
-    image: git.dotnot.pl/karol.kozlowski/flask-template:latest
+    image: git.dotnot.pl/karol.kozlowski/workout-manager:latest
+    pull : yes
     restart_policy : unless-stopped
     ports:
       - "20130:80"
