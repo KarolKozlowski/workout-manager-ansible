@@ -4,5 +4,5 @@
   vars:
   handlers:
   roles:
-    - ping
+    - workout-manager
   tasks:
