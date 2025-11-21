@@ -9,5 +9,8 @@
     env:
       DJANGO_ALLOWED_HOSTS: "workout.dotnot.pl"
       DJANGO_SECRET_KEY: "{{ django_secret_key }}"
+    volumes:
+      - /opt/workout-manager/db:/app/db:rw,Z
+      - /opt/workout-manager/static:/app/static:rw,Z
     ports:
       - "20130:80"
