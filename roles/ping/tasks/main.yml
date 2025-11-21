@@ -1,16 +1,20 @@
+- name: Build volumes list and apply SELinux suffix if required
+  set_fact:
+    container_volumes_final: >-
+      {{ container_volumes | map('regex_replace', '$', (':Z' if use_selinux_volume_label else '')) | list }}
 
 - name: Deploy workout-manager application
   community.general.docker_container:
-    name: workout-manager
-    hostname: workout-manager
-    image: git.dotnot.pl/karol.kozlowski/workout-manager:latest
-    pull : yes
-    restart_policy : unless-stopped
-    env:
-      DJANGO_ALLOWED_HOSTS: "workout.dotnot.pl"
-      DJANGO_SECRET_KEY: "{{ django_secret_key }}"
-    volumes:
-      - /opt/workout-manager/db:/app/db:rw,Z
-      - /opt/workout-manager/static:/app/static:rw,Z
-    ports:
-      - "20130:80"
+    name: "{{ container_name }}"
+    hostname: "{{ container_hostname }}"
+    image: "{{ workout_manager_image }}"
+    pull: "{{ pull }}"
+    restart_policy: "{{ restart_policy }}"
+    state: "{{ container_state }}"
+    env: "{{ env_vars }}"
+    volumes: "{{ container_volumes_final }}"
+    ports: "{{ container_ports }}"
+  register: workout_manager_container
+  changed_when: workout_manager_container is changed
+  tags:
+    - workout_manager
