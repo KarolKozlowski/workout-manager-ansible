@@ -1,8 +1,3 @@
-- name: Build volumes list and apply SELinux suffix if required
-  set_fact:
-    container_volumes_final: >-
-      {{ container_volumes | map('regex_replace', '$', (':Z' if use_selinux_volume_label else '')) | list }}
-
 - name: Deploy workout-manager application
   community.general.docker_container:
     name: "{{ container_name }}"
@@ -12,7 +7,7 @@
     restart_policy: "{{ restart_policy }}"
     state: "{{ container_state }}"
     env: "{{ env_vars }}"
-    volumes: "{{ container_volumes_final }}"
+    volumes: "{{ container_volumes }}"
     ports: "{{ container_ports }}"
   register: workout_manager_container
   changed_when: workout_manager_container is changed

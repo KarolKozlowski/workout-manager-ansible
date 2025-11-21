@@ -14,30 +14,17 @@ container_state: started
 pull: true
 restart_policy: "unless-stopped"
 
-# Host paths (override if you want different locations)
-host_paths:
-  db: "/opt/workout-manager/db"
-  static: "/opt/workout-manager/static"
-
-# Paths inside the container
-container_paths:
-  db: "/app/db"
-  static: "/app/static"
-
-# Volumes and ports (can be overridden with different lists)
+# Volumes and ports
 container_volumes:
-  - "{{ host_paths.db }}:{{ container_paths.db }}:rw"
-  - "{{ host_paths.static }}:{{ container_paths.static }}:rw"
+  - "/opt/workout-manager/db:/app/db:rw,Z"
+  - "/opt/workout-manager/static:/app/static:rw,Z"
 
 container_ports:
   - "127.0.0.1:20130:80"
 
 # Django specific environment defaults
 django_allowed_hosts: "workout.dotnot.pl"
+
 env_vars:
   DJANGO_ALLOWED_HOSTS: "{{ django_allowed_hosts }}"
   DJANGO_SECRET_KEY: "{{ django_secret_key | default(omit) }}"
-
-# Whether to append SELinux :Z suffix to host volume mounts. By default it's
-# calculated at runtime from `ansible_selinux` facts, but you can override it.
-use_selinux_volume_label: "{{ (ansible_selinux is defined and ansible_selinux.status == 'enabled') | default(false) }}"
