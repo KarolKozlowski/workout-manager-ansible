@@ -1,8 +1,8 @@
-- name: Deploy workout-manager application
+- name: Deploy workout-manager production application
   community.general.docker_container:
     name: "{{ container_name }}"
     hostname: "{{ container_hostname }}"
-    image: "{{ workout_manager_image }}"
+    image: "{{ image_repo }}:{{ release_tag }}"
     pull: "{{ pull }}"
     restart_policy: "{{ restart_policy }}"
     state: "{{ container_state }}"
@@ -13,3 +13,21 @@
   changed_when: workout_manager_container is changed
   tags:
     - workout_manager
+    - prod
+
+- name: Deploy workout-manager dev application
+  community.general.docker_container:
+    name: "{{ container_name }}_dev"
+    hostname: "{{ container_hostname }}-dev"
+    image: "{{ image_repo }}:dev"
+    pull: "{{ pull }}"
+    restart_policy: "{{ restart_policy }}"
+    state: "{{ container_state }}"
+    env: "{{ env_vars }}"
+    volumes: "{{ container_volumes_dev }}"
+    ports: "{{ container_ports_dev }}"
+  register: workout_manager_container
+  changed_when: workout_manager_container is changed
+  tags:
+    - workout_manager
+    - dev

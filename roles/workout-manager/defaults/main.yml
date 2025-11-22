@@ -6,8 +6,8 @@ container_hostname: workout-manager
 
 # Image configuration
 image_repo: "git.dotnot.pl/karol.kozlowski/workout-manager"
-image_tag: "latest"
-workout_manager_image: "{{ image_repo }}:{{ image_tag }}"
+release_tag: "latest"
+
 
 # Container lifecycle
 container_state: started
@@ -19,8 +19,15 @@ container_volumes:
   - "/opt/workout-manager/db:/app/db:rw,Z"
   - "/opt/workout-manager/static:/app/static:rw,Z"
 
+container_volumes_dev:
+  - "/opt/workout-manager-dev/db:/app/db:rw,Z"
+  - "/opt/workout-manager-dev/static:/app/static:rw,Z"
+
 container_ports:
   - "127.0.0.1:20130:80"
+
+container_ports_dev:
+  - "127.0.0.1:20131:80"
 
 # Django specific environment defaults
 django_allowed_hosts: "workout.dotnot.pl workout.dotnot.dev"
