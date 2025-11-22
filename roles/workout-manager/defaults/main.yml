@@ -23,7 +23,7 @@ container_ports:
   - "127.0.0.1:20130:80"
 
 # Django specific environment defaults
-django_allowed_hosts: "workout.dotnot.pl"
+django_allowed_hosts: "workout.dotnot.pl workout.dotnot.dev"
 
 env_vars:
   DJANGO_ALLOWED_HOSTS: "{{ django_allowed_hosts }}"
