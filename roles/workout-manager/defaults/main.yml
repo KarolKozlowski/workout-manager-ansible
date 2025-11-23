@@ -1,4 +1,9 @@
 ---
+# default access groups
+application_group_name: "root"
+developers_group_name: "developers"
+devops_group_name: "devops"
+
 # Default variables for the ping role (workout-manager container)
 # Keep these minimal and override them from playbooks or group/host vars.
 container_name: workout_manager
@@ -14,24 +19,43 @@ container_state: started
 pull: true
 restart_policy: "unless-stopped"
 
+data_dirs:
+  dev:
+    path: "/opt/workout-manager-dev"
+    owner: root
+    group: "{{ devops_group_name }}"
+    mode: u+rwx,g+rwx,o-rwx
+  prod:
+    path: "/opt/workout-manager"
+    owner: root
+    group: "{{ application_group_name }}"
+    mode: u+rwx,g+rwx,o-rwx
+
 # Volumes and ports
 container_volumes:
-  - "/opt/workout-manager/db:/app/db:rw,Z"
-  - "/opt/workout-manager/static:/app/static:rw,Z"
+  prod:
+    - "{{ data_dirs.prod.path }}/db:/app/db:rw,Z"
+    - "{{ data_dirs.prod.path }}/static:/app/static:rw,Z"
 
-container_volumes_dev:
-  - "/opt/workout-manager-dev/db:/app/db:rw,Z"
-  - "/opt/workout-manager-dev/static:/app/static:rw,Z"
+  dev:
+    - "{{ data_dirs.dev.path }}/db:/app/db:rw,Z"
+    - "{{ data_dirs.dev.path }}/static:/app/static:rw,Z"
 
 container_ports:
-  - "127.0.0.1:20130:80"
-
-container_ports_dev:
-  - "127.0.0.1:20131:80"
+  prod:
+    - "127.0.0.1:20130:80"
+  dev:
+    - "127.0.0.1:20131:80"
 
 # Django specific environment defaults
-django_allowed_hosts: "workout.dotnot.pl workout.dotnot.dev"
+django_allowed_hosts:
+  prod: "workout.dotnot.pl"
+  dev: "workout.dotnot.dev"
 
 env_vars:
-  DJANGO_ALLOWED_HOSTS: "{{ django_allowed_hosts }}"
-  DJANGO_SECRET_KEY: "{{ django_secret_key | default(omit) }}"
+  prod:
+    DJANGO_ALLOWED_HOSTS: "{{ django_allowed_hosts.prod }}"
+    DJANGO_SECRET_KEY: "{{ django_secret_key | default(omit) }}"
+  dev:
+    DJANGO_ALLOWED_HOSTS: "{{ django_allowed_hosts.dev }}"
+    DJANGO_SECRET_KEY: "django-dev-not-so-secret-key"

@@ -1,3 +1,15 @@
+- name: Set permissions for data directories
+  ansible.builtin.file:
+    path: "{{ data_dir.path }}"
+    state: directory
+    recurse: yes
+    owner: "{{ data_dir.owner }}"
+    group: "{{ data_dir.group }}"
+    mode: "{{ data_dir.mode }}"
+  loop: "{{ data_dirs.values() }}"
+  loop_control:
+    loop_var: data_dir
+
 - name: Deploy workout-manager production application
   community.general.docker_container:
     name: "{{ container_name }}"
@@ -6,9 +18,9 @@
     pull: "{{ pull }}"
     restart_policy: "{{ restart_policy }}"
     state: "{{ container_state }}"
-    env: "{{ env_vars }}"
-    volumes: "{{ container_volumes }}"
-    ports: "{{ container_ports }}"
+    env: "{{ env_vars.prod }}"
+    volumes: "{{ container_volumes.prod }}"
+    ports: "{{ container_ports.prod }}"
   register: workout_manager_container
   changed_when: workout_manager_container is changed
   tags:
@@ -23,9 +35,9 @@
     pull: "{{ pull }}"
     restart_policy: "{{ restart_policy }}"
     state: "{{ container_state }}"
-    env: "{{ env_vars }}"
-    volumes: "{{ container_volumes_dev }}"
-    ports: "{{ container_ports_dev }}"
+    env: "{{ env_vars.dev }}"
+    volumes: "{{ container_volumes.dev }}"
+    ports: "{{ container_ports.dev }}"
   register: workout_manager_container
   changed_when: workout_manager_container is changed
   tags:
